@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>إنقاذ الكوكب المطوّر</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #cfe8ff;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  transition: 0.6s;
+}
+
+/* الحقوق */
+#credits {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  text-align: right;
+  font-size: 14px;
+  color: black;
+  font-weight: bold;
+  z-index: 1000;
+}
+
+/* شاشة البداية */
+#startScreen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+#startScreen input {
+  padding: 10px;
+  font-size: 18px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  text-align: center;
+}
+
+#startScreen button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+/* شاشة الفوز */
+#winScreen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  text-align: center;
+}
+
+#winScreen h2 {
+  font-size: 22px;
+}
+
+#winScreen button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+/* الهيدر */
+h1 { 
+  margin-top: 20px;
+}
+
+#tool {
+  font-size: 18px;
+  margin-top: 10px;
+  color: #0077ff;
+}
+
+#score {
+  font-size: 20px;
+  margin-top: 5px;
+  color: #fff;
+}
+
+/* الكوكب */
+#planet {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  margin: 20px auto;
+  position: relative;
+  transition: 0.5s;
+  background: radial-gradient(circle at 30% 30%, #7ed957, #1e7d32 70%);
+  box-shadow: 0 0 30px #2ecc71;
+}
+
+/* مشاكل */
+.bad {
+  position: absolute;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* تأثير */
+.effect {
+  position: absolute;
+  font-size: 22px;
+  animation: fade 0.6s forwards;
+  pointer-events: none;
+}
+
+@keyframes fade {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* أزرار */
+button {
+  padding: 10px;
+  margin: 10px;
+  margin-bottom: 40px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* زر الإيقاف */
+#pauseBtn {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- شاشة الفوز -->
+<div id="winScreen">
+  <h2 id="winText"></h2>
+  <button onclick="backToStart()">العودة</button>
+</div>
+
+<!-- الحقوق -->
+<div id="credits">
+  تصميم : جود سلمان الخالدي<br>
+  فكرة : ساره محمد العنزي<br>
+  2026/١٤٤٧🇸🇦
+</div>
+
+<!-- شاشة البداية -->
+<div id="startScreen">
+  <h2>هيا لننقذ البيئة🌎✨!</h2>
+  <input id="nameInput" placeholder="ادخل اسمك">
+  <button onclick="startGame()">ابدأ</button>
+</div>
+
+<button id="pauseBtn" onclick="togglePause()">⏸ إيقاف مؤقت</button>
+
+<h1 id="gameTitle">🌍 إنقاذ الكوكب</h1>
+<div id="tool">الأداة الحالية: 💧 ماء</div>
+<div id="score">النقاط: 0</div>
+
+<div id="planet"></div>
+
+<div>
+<button onclick="setTool('💧')">ماء</button>
+<button onclick="setTool('🌳')">زراعة</button>
+<button onclick="setTool('♻️')">تنظيف</button>
+</div>
+
+<script>
+let tool = "💧";
+let score = 0;
+let planet = document.getElementById("planet");
+let toolText = document.getElementById("tool");
+
+let gameInterval;
+let paused = false;
+let playerName = "";
+
+function startGame(){
+  playerName = document.getElementById("nameInput").value || "لاعب";
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("winScreen").style.display = "none";
+  document.getElementById("gameTitle").style.display = "none";
+
+  score = 0;
+  document.getElementById("score").textContent = "النقاط: 0";
+
+  gameInterval = setInterval(spawnProblem, 1200);
+}
+
+function backToStart(){
+  document.getElementById("winScreen").style.display = "none";
+  document.getElementById("startScreen").style.display = "flex";
+  score = 0;
+  document.getElementById("score").textContent = "النقاط: 0";
+}
+
+function checkWin(){
+  if(score >= 100){
+    clearInterval(gameInterval);
+
+    document.getElementById("winText").innerHTML =
+      "احسنت يا " + playerName + " لقد نجحت في انقاذ الكوكب 🥳!";
+
+    document.getElementById("winScreen").style.display = "flex";
+  }
+}
+
+function togglePause(){
+  paused = !paused;
+
+  if(paused){
+    clearInterval(gameInterval);
+    document.getElementById("pauseBtn").textContent = "▶ متابعة";
+  } else {
+    gameInterval = setInterval(spawnProblem, 1200);
+    document.getElementById("pauseBtn").textContent = "⏸ إيقاف مؤقت";
+  }
+}
+
+function setTool(t){
+  tool = t;
+  toolText.textContent = "الأداة الحالية: " + t;
+}
+
+function showEffect(x, y, emoji){
+  let fx = document.createElement("div");
+  fx.classList.add("effect");
+  fx.textContent = emoji;
+  fx.style.left = x + "px";
+  fx.style.top = y + "px";
+  planet.appendChild(fx);
+  setTimeout(() => fx.remove(), 600);
+}
+
+function spawnProblem(){
+  let problem = document.createElement("div");
+  problem.classList.add("bad");
+
+  let type = Math.random();
+
+  if(type < 0.33){
+    problem.textContent = "🔥";
+    problem.dataset.type = "fire";
+  } else if(type < 0.66){
+    problem.textContent = "🌫️";
+    problem.dataset.type = "pollution";
+  } else {
+    problem.textContent = "🗑️";
+    problem.dataset.type = "trash";
+  }
+
+  let x = Math.random()*220;
+  let y = Math.random()*220;
+
+  problem.style.left = x + "px";
+  problem.style.top = y + "px";
+
+  problem.onclick = () => {
+
+    let correct = false;
+
+    if(problem.dataset.type === "fire" && tool === "💧"){
+      showEffect(x, y, "💦");
+      correct = true;
+    }
+
+    if(problem.dataset.type === "pollution" && tool === "🌳"){
+      showEffect(x, y, "🌱");
+      correct = true;
+    }
+
+    if(problem.dataset.type === "trash" && tool === "♻️"){
+      showEffect(x, y, "✨");
+      correct = true;
+    }
+
+    if(correct){
+      score += 10;
+    } else {
+      score -= 5;
+    }
+
+    document.getElementById("score").textContent = "النقاط: " + score;
+
+    updatePlanet();
+    checkWin();
+
+    problem.remove();
+  };
+
+  planet.appendChild(problem);
+
+  setTimeout(() => {
+    if(problem.parentNode){
+      problem.remove();
+      score -= 5;
+      updatePlanet();
+    }
+  }, 2500);
+}
+
+function updatePlanet(){
+
+  if(score > 50){
+    planet.style.background = "radial-gradient(circle at 30% 30%, #9cff9c, #1e7d32)";
+    planet.style.boxShadow = "0 0 40px #2ecc71";
+    document.body.style.background = "#cfe8ff";
+  } 
+  else if(score > 0){
+    planet.style.background = "radial-gradient(circle at 30% 30%, #ffd36e, #b8860b)";
+    planet.style.boxShadow = "0 0 30px #f1c40f";
+    document.body.style.background = "#a8c0d6";
+  } 
+  else {
+    planet.style.background = "radial-gradient(circle at 30% 30%, #ff6b6b, #7a1f1f)";
+    planet.style.boxShadow = "0 0 40px #e74c3c";
+    document.body.style.background = "#3b1f1f";
+  }
+}
+</script>
+
+</body>
+</html>
